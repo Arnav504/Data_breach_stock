@@ -1,16 +1,17 @@
 ---
-title: "Data Breach Disclosures and Firm Financial Outcomes"
-author: "Phase 2 Project"
+title: "Data Breach Disclosures and Equity Market Reactions"
+author: "Arnav Sahai"
 date: "`r format(Sys.Date(), '%B %d, %Y')`"
 output:
   html_document:
     toc: true
     toc_float: true
     toc_depth: 3
-    code_folding: show
+    code_folding: hide
     theme: flatly
     highlight: tango
     df_print: paged
+    self_contained: true
 ---
 
 ```{r setup, include=FALSE}
@@ -23,14 +24,17 @@ knitr::opts_chunk$set(
   fig.align = "center",
   dpi = 100
 )
-# Optional: use cache = TRUE on the stock-fetch chunk after first run to speed re-knitting
+# Knit from reports/; project root is one level up.
+proj_root <- normalizePath("..", winslash = "/", mustWork = TRUE)
+knitr::opts_knit$set(root.dir = proj_root)
 ```
 
 # Setup
 
 ```{r setup-packages}
-# Set working directory so relative paths resolve correctly.
-setwd("/Users/arnavsahai/Desktop/Data Analysis for Policy Research using R/Project")
+source("R/project_paths.R")
+root <- project_root()
+ensure_output_dirs(root)
 
 library(tidyverse)
 library(tidyquant)
@@ -39,12 +43,12 @@ library(ggplot2)
 library(knitr)
 ```
 
-# Load and Clean Breach Data
+# Load and clean breach data
 
-Source: Rosati & Lynn (2020), Mendeley Data. We parse dates, keep standard breach types, add labels, and drop rows with missing ticker or event date. `confound_dum` flags events with another major announcement within 10 days.
+Source: Rosati & Lynn (2020), Mendeley Data. We parse dates, keep standard breach types, add labels, and drop rows with missing ticker or event date. `confound_dum` flags events with another major announcement within ~10 days (excluded from main inference).
 
 ```{r load-breaches}
-breaches_raw <- read_csv("Data Breach Dataset.csv", show_col_types = FALSE)
+breaches_raw <- read_csv(path_raw_breaches(root), show_col_types = FALSE)
 
 breaches <- breaches_raw %>%
   mutate(event_date = dmy(event_date)) %>%
@@ -68,9 +72,7 @@ breaches <- breaches_raw %>%
          confound_dum, confound_type, hq_state)
 ```
 
-# Market Returns (S&P 500)
-
-We pull S&P 500 daily prices and convert to log returns for the market model.
+# Market returns (S&P 500)
 
 ```{r market-returns}
 sp500_prices <- tq_get("^GSPC", get = "stock.prices",
@@ -82,14 +84,14 @@ sp500_ret <- sp500_prices %>%
   mutate(date = as.Date(date))
 ```
 
-# Firm-Level Event Study
+# Firm-level event study
 
-For each breach event we fetch prices, compute returns, estimate the market model (estimation window -200 to -11), and compute AR/CAR in the event window (-5 to +10). Progress is hidden when knitting to keep the document readable.
+For each breach: fetch prices, fit a market model on \(t \in [-200,-11]\), then compute AR/CAR on \(t \in [-5,+10]\). `car_0_10` at \(t=10\) equals **CAR(0,+10)**.
 
 ```{r event-study-loop, results="hide", cache=FALSE}
 results <- list()
 
-for (i in 1:nrow(breaches)) {
+for (i in seq_len(nrow(breaches))) {
   ticker_i   <- breaches$ticker[i]
   event_date <- breaches$event_date[i]
 
@@ -118,7 +120,7 @@ for (i in 1:nrow(breaches)) {
 
   ols <- lm(firm_ret ~ mkt_ret, data = est_window)
   alpha_hat <- coef(ols)[1]
-  beta_hat <- coef(ols)[2]
+  beta_hat  <- coef(ols)[2]
 
   ev_window <- merged %>%
     filter(t >= -5, t <= 10) %>%
@@ -139,18 +141,20 @@ for (i in 1:nrow(breaches)) {
 stock_panel <- bind_rows(results)
 ```
 
-# Panel and Merge
+# Panel merge and sample attrition
 
 ```{r panel-merge}
 stock_panel <- stock_panel %>%
-  mutate(Post_it = as.integer(t >= 0),
-         days_since_disclosure = t)
+  left_join(
+    breaches %>% select(Event_ID, breach_type, breach_type_label,
+                        breach_size, confound_dum, hq_state, event_year),
+    by = "Event_ID"
+  )
 
-# Events in panel vs skipped
 n_events_panel <- n_distinct(stock_panel$Event_ID)
 ```
 
-We have `r n_events_panel` events in the stock panel.
+We have `r n_events_panel` events in the stock panel after price/history filters.
 
 ```{r missing-events}
 missing <- breaches %>%
@@ -160,14 +164,7 @@ missing <- breaches %>%
 kable(head(missing, 15), caption = "Sample of skipped events (delisted/renamed tickers)")
 ```
 
-```{r merge-breach-chars}
-stock_panel <- stock_panel %>%
-  left_join(breaches %>% select(Event_ID, breach_type, breach_type_label,
-                        breach_size, confound_dum, hq_state, event_year),
-            by = "Event_ID")
-```
-
-# Appendix Graph 1: Top 10 Worst Performers
+# Top 10 worst performers
 
 ```{r graph1-top10-worst, fig.cap="Top 10 worst stock performers by CAR(0,+10); confounded events excluded."}
 top10_worst <- stock_panel %>%
@@ -197,7 +194,7 @@ ggplot(panel_data_worst, aes(x = t, y = car)) +
         panel.grid.minor = element_blank())
 ```
 
-# Appendix Graph 2: Mean CAR by Breach Type
+# Mean CAR by breach type
 
 ```{r graph2-car-by-type, fig.cap="Average CAR(0,+10) by breach type (four common types)."}
 four_types <- c("Hacking", "Insider", "Portable Device", "Unintended Disclosure")
@@ -221,16 +218,13 @@ ggplot(car10_by_type, aes(x = breach_type_label, y = mean_car, fill = mean_car <
   labs(
     title = "Average 10-Day Cumulative Abnormal Return by Breach Type",
     subtitle = "CAR(0, +10) | Confounded events excluded",
-    x = NULL,
-    y = "Mean CAR(0, +10)"
+    x = NULL, y = "Mean CAR(0, +10)"
   ) +
   theme_minimal() +
   theme(panel.grid.minor = element_blank())
 ```
 
-# Additional Data Analysis
-
-## Summary statistics
+# Summary statistics
 
 ```{r summary-stats}
 breach_summary <- breaches %>%
@@ -263,7 +257,7 @@ events_by_type <- breaches %>%
 kable(events_by_type, caption = "Events by breach type")
 ```
 
-## Average AR and CAR path
+# Average AR and CAR path
 
 ```{r ar-by-t}
 ar_by_t <- stock_panel %>%
@@ -302,12 +296,13 @@ ggplot(ar_by_t, aes(x = t, y = mean_car)) +
   theme_minimal() + theme(panel.grid.minor = element_blank())
 ```
 
-## Cross-sectional analysis
+# Cross-sectional analysis
 
 ```{r car-cross}
 car_cross <- stock_panel %>%
   filter(t == 10, confound_dum == 0) %>%
-  select(Event_ID, ticker, car_0_10, breach_size, breach_type, breach_type_label, event_year) %>%
+  select(Event_ID, ticker, car_0_10, breach_size, breach_type,
+         breach_type_label, event_year) %>%
   distinct() %>%
   mutate(log_breach_size = log(1 + breach_size))
 
@@ -341,7 +336,7 @@ summary(lm_car_size_type)
 summary(lm_car_type)
 ```
 
-## CAR by breach size bins
+# CAR by breach size bins
 
 ```{r car-by-bins, fig.cap="Mean CAR(0,+10) by breach size bin."}
 car_cross_bins <- car_cross %>%
@@ -353,7 +348,8 @@ car_cross_bins <- car_cross %>%
       breach_size < 100000 ~ "10k–100k",
       TRUE ~ "100k+"
     ),
-    size_bin = factor(size_bin, levels = c("Missing/0", "<1k", "1k–10k", "10k–100k", "100k+"))
+    size_bin = factor(size_bin, levels = c("Missing/0", "<1k", "1k–10k",
+                                           "10k–100k", "100k+"))
   ) %>%
   group_by(size_bin) %>%
   summarise(n = n(), mean_car = mean(car_0_10, na.rm = TRUE), .groups = "drop")
@@ -363,13 +359,15 @@ ggplot(car_cross_bins, aes(x = size_bin, y = mean_car, fill = mean_car < 0)) +
   geom_hline(yintercept = 0, color = "grey40", linewidth = 0.4) +
   scale_y_continuous(labels = scales::percent_format(accuracy = 0.1)) +
   scale_fill_manual(values = c("TRUE" = "#E63946", "FALSE" = "#2A9D8F")) +
-  labs(title = "Average CAR(0,+10) by Breach Size", subtitle = "Non-confounded events only",
+  labs(title = "Average CAR(0,+10) by Breach Size",
+       subtitle = "Non-confounded events only",
        x = "Breach size", y = "Mean CAR(0,+10)") +
   theme_minimal() +
-  theme(panel.grid.minor = element_blank(), axis.text.x = element_text(angle = 30, hjust = 1))
+  theme(panel.grid.minor = element_blank(),
+        axis.text.x = element_text(angle = 30, hjust = 1))
 ```
 
-## EDA: Events over time and breach size distribution
+# EDA: events over time and breach size
 
 ```{r plot-events-year, fig.cap="Breach disclosures by year."}
 ggplot(events_by_year, aes(x = event_year, y = n_events)) +
@@ -381,11 +379,28 @@ ggplot(events_by_year, aes(x = event_year, y = n_events)) +
 ```
 
 ```{r plot-breach-size-dist, fig.cap="Distribution of breach size (records exposed)."}
-ggplot(breaches %>% filter(!is.na(breach_size), breach_size > 0), aes(x = breach_size / 1000)) +
+ggplot(breaches %>% filter(!is.na(breach_size), breach_size > 0),
+       aes(x = breach_size / 1000)) +
   geom_histogram(bins = 40, fill = "steelblue", alpha = 0.8, boundary = 0) +
   scale_x_continuous(labels = function(x) paste0(x, "k")) +
   labs(title = "Distribution of breach size (records exposed)",
        subtitle = "Excluding missing and zero",
        x = "Breach size (thousands of records)", y = "Count") +
   theme_minimal() + theme(panel.grid.minor = element_blank())
+```
+
+# Export tables (for reproducibility)
+
+```{r export-tables}
+tab_dir <- path_tables(root)
+proc_dir <- path_processed(root)
+
+write_csv(stock_panel, file.path(proc_dir, "event_study_panel.csv"))
+write_csv(car_cross, file.path(tab_dir, "car_0_10_by_event.csv"))
+write_csv(ar_by_t, file.path(tab_dir, "mean_ar_car_by_event_day.csv"))
+write_csv(car10_by_type, file.path(tab_dir, "car_by_breach_type.csv"))
+write_csv(car_cross_bins, file.path(tab_dir, "car_by_breach_size.csv"))
+write_csv(car_summary, file.path(tab_dir, "car_0_10_summary.csv"))
+write_csv(breach_summary, file.path(tab_dir, "breach_sample_summary.csv"))
+write_csv(missing, file.path(tab_dir, "skipped_events.csv"))
 ```

@@ -1,0 +1,166 @@
+Event_ID,ticker,name,event_date
+1,AMR,AMR Corporation,2010-06-04
+2,CPS,ChoicePoint,2005-02-15
+5,KODK,Eastman Kodak,2005-06-22
+7,CYN,"City National Bank, Iron Mountain",2005-07-06
+12,PBCT,People's Bank,2006-01-11
+16,ATV,ACORN,2009-11-24
+23,CVC,"Cablevision Systems Corp., ACS, FedEx",2006-07-25
+26,HLYW,Hollywood Video,2010-04-09
+30,TYO,Nikon Inc.,2006-09-14
+34,ARCO,Four ARCO gas stations,2006-11-09
+35,AMTD,TD Ameritrade,2006-12-01
+40,TYO,Dai Nippon,2007-03-12
+49,IBTX,Texas First Bank,2007-06-22
+51,SAIC,Science Applications International Corp. (SAIC),2007-07-20
+52,EOAN,E.On,2007-08-02
+54,MER,Merrill Lynch,2007-08-07
+61,GPS,Gap Inc.,2007-09-28
+63,STI,SunTrust Bank,2010-02-22
+66,METR,Commerce Bancorp,2007-11-13
+67,BBRG,Brio Tuscan Grille in Country Club Plaza,2010-01-22
+70,SHLD,Sears,2008-01-07
+72,TRU,TransUnion,2008-01-29
+73,BK,Bank of New York Mellon,2008-03-26
+76,SAIC,SAIC,2008-03-06
+81,FB,Facebook,2008-07-17
+88,LUX,Luxottica Group,2008-11-26
+91,BAC2,Merrill Lynch,2009-01-02
+92,MWW,Monster.com,2009-01-23
+93,QTM,Quantum Corporation,2010-06-17
+96,S,Sprint,2009-03-11
+98,TM5,T-Mobile USA,2009-07-07
+106,CPS,ChoicePoint,2009-10-19
+109,MMC,Marsh and Mercer,2010-07-12
+110,GM,General Motors,2010-04-16
+112,HNT,Health Net,2010-04-16
+113,GPS,Gap Inc.,2010-04-16
+119,MUSA,Murphy USA,2010-11-06
+120,VOW3,Sunrise Volkswagen,2005-12-21
+121,AT,Alltel Corporation,2006-02-20
+123,BSC,Bear Stearns & Company Inc.,2006-04-20
+128,WKL,Wolters Kluwer,2006-07-24
+129,RBS,RBS National Bank,2006-07-05
+132,RO,Hoffman-La Roche Inc,2006-08-09
+135,LFGRQ,"LandAmerica Credit Services, Inc.",2006-09-01
+140,SHLD,Sears Holding Corporation,2006-10-12
+143,S,Sprint Nextel,2006-12-19
+151,CELG,Celgene Corporation,2007-08-20
+152,KRFT,Kraft Foods,2007-09-05
+154,LDG,Longs Drug Stores California Inc.,2007-10-23
+155,VA,Virgin Mobile,2007-10-25
+159,PHIA,Philips Electronics,2008-01-25
+165,FGP,FirstGroup America,2011-02-11
+168,RDS,Shell,2011-03-09
+171,TRIP,TripAdvisor,2011-03-24
+176,SNE,Sony,2011-04-26
+177,MDAS,Medassets Inc.,2011-09-19
+178,EDS,Electronic Data Systems,2011-09-24
+184,TOSYY,Toshiba,2011-07-12
+188,SNE,Sony Pictures,2011-06-06
+191,STI,SunTrust Bank,2011-05-16
+193,ANTM,Anthem Blue Cross,2011-05-13
+202,RAD,RIte Aid Corporation,2012-01-12
+204,SPLS,Staples (Staples Business Depot),2012-02-02
+205,WIN,Windstream,2012-01-27
+206,AAN,Aaron's,2011-11-02
+207,BGK,Burger King,2012-02-25
+209,UA,Under Armour Inc.,2012-04-20
+211,RAX,"Rackspace, Incorporating Services, Ltd.",2012-05-02
+216,LNKD,LinkedIn.com,2012-05-29
+220,YHOO,Yahoo! Voices,2012-07-12
+221,NVD,Nvidia,2012-07-13
+227,TM5,T-Mobile,2012-01-16
+228,BKS,Barnes & Noble,2012-10-23
+230,FEIC,FEI Company,2012-10-12
+231,PF,"Pinnacle Foods Group, LLC",2012-11-26
+234,WAG,Walgreens,2013-02-15
+237,HIS,"Information Handling Services, Inc. (IHS)",2013-02-27
+241,FB,Facebook,2013-02-15
+251,CSC,Computer Sciences Corporation,2013-04-03
+254,SHLD,Sears,2013-04-22
+256,IBE,Iberdola USA,2013-04-16
+260,FB,Facebook,2013-06-21
+270,GPS,Gap,2013-07-16
+273,DENN,Denny's,2013-09-30
+276,FB,Facebook,2013-12-04
+279,DFS,Discover Financial Services,2013-11-11
+281,DFS,Discover Financial Services,2013-12-20
+285,SHLD,Sears,2014-02-28
+289,ALSK,Alaska Communications,2014-02-20
+291,NCOG,NCO Financial Systems Inc.,2014-04-22
+303,RAD,Rite Aid Pharmacy,2014-07-30
+304,ABS,Albertsons/AB Acquisitions LLC,2014-08-15
+309,ABS,Albertson's LLC,2014-09-29
+311,SHLD,Sears,2014-10-10
+312,SPLS,Staples Inc.,2014-10-20
+314,SNE,Sony Pictures,2014-11-24
+318,M04,Mandarin Oriental Hotel Group,2015-03-04
+320,SAIC,Science Applications International Corp. (SAIC),2005-02-12
+321,DSW,"DSW Shoe Warehouse, Retail Ventures",2005-03-08
+323,AMTD,TD Ameritrade,2005-04-20
+328,YGRO,RBC Dain Rauscher,2005-09-28
+330,GUID,"Guidance Software, Inc.",2005-12-20
+334,GM,General Motors (GM),2006-03-14
+336,AH,"Ahold USA, parent company of Stop & Shop, Giant stores and Tops stores via  subcontractor Electronic Data Systems (EDS)",2006-06-02
+342,AWI,"Armstrong World Industries, Deloitte & Touche",2006-07-25
+346,AOL,American Online (AOL),2006-08-06
+348,DBD,"Diebold, Inc., GE Capital",2006-08-31
+350,MOVI,Movie Gallery US,2006-09-25
+351,TMUS,T-Mobile USA Inc.,2006-10-14
+352,HRH,"Hilb, Rogal & Hobbs, Villanova University",2006-11-02
+353,HTZ,"Hertz Global Holdings, Inc.",2006-11-11
+359,MGI,MoneyGram International,2007-01-12
+362,PJC,Piper Jaffrey,2007-02-08
+363,AMCC,Applied Micro Circuits Corporation,2011-04-04
+364,SAIC,Science Applications International Corp. (SAIC),2007-03-19
+365,RSHCQ,RadioShack,2007-03-29
+368,ALU,Alcatel-Lucent,2007-03-18
+369,FNFV,Fidelity National Information Services/Certegy Check Services Inc.,2007-07-03
+375,EDS,Electronic Data Systems,2007-08-07
+376,MWW,Monster.com,2007-08-23
+377,AMTD,TD Ameritrade Holding Corp.,2007-09-14
+381,LXK,Lexmark International,2008-02-15
+382,KRFT,Kraft Foods,2008-03-03
+386,WLP,WellPoint,2008-04-08
+387,PBCT,People's United Bank,2008-04-09
+389,NUAN,Nuance Communications Inc.,2010-03-13
+393,DRIV,Digital River Inc.,2010-06-04
+396,CHTR,Charter Communications,2008-08-13
+405,HPY,Heartland Payment Systems,2009-01-20
+406,SYMC,Symantec,2009-03-31
+407,AV,Aviva,2009-06-03
+408,AMR,AMR Corporation,2010-07-02
+409,NTY,NBTY,2010-07-15
+411,RAD,Rite Aid Corporation,2010-07-27
+413,HSB,HSBC Bank Nevada,2010-08-09
+415,S,Sprint,2010-09-02
+424,SHLD,"Sears, Roebuck, Company Contractor Compliance",2006-04-28
+425,ARMK,ARAMARK Corporation,2006-06-06
+429,WAG,Walgreens,2010-12-10
+431,IR,Ingersoll Rand,2006-11-06
+433,S,Sprint Nextel,2007-01-22
+438,EDS,Electronic Data Systems Corp. (EDS),2007-03-19
+442,FNFV,"Fidelity National Information Services, Fidelity National Financial",2007-09-24
+449,SAIC,SAIC,2008-01-18
+453,WAG,Walgreens Co.,2011-03-11
+458,FNFV,"Fidelity National Information Services, Inc. (FIS)",2011-08-26
+460,WAG,Walgreens.com,2011-07-13
+466,SYMC,"Symantec, ImageShack",2012-11-04
+474,SHLD,Sears Portrait Studio,2012-05-23
+476,FRC,First Republic Bank,2012-08-14
+480,RAD,Rite Aid Corporation,2012-09-27
+482,WAG,Walgreens,2012-12-13
+483,TWTR,Twitter,2013-02-02
+487,MUSA,Murphy USA,2013-09-20
+488,WAG,Walgreens,2013-10-07
+489,AAN,Aaron's,2013-10-22
+490,DNB,Dun & Bradstreet,2013-10-28
+492,WAG,Walgreens,2013-12-20
+495,DFS,Discover Financial Services,2014-02-21
+497,WAG,Walgreens,2014-06-07
+500,MEET,"MeetMe, Inc.",2014-08-18
+501,ANTM,Anthem Blue Cross,2014-11-10
+502,SNE,Sony PlayStation,2014-12-26
+504,KODK,Eastman Kodak,2005-06-22
+505,LFG,"LandAmerica Credit Services, Inc., Diversified Capital",2006-09-01

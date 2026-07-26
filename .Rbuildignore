@@ -1,0 +1,14 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.github$
+^docs$
+^outputs$
+^reports$
+^scripts$
+^tests$
+^data$
+^renv$
+^renv\.lock$
+^\.gitignore$
+^LICENSE$
+^README\.md$

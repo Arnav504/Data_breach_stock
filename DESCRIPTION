@@ -1,0 +1,18 @@
+Package: DataBreachStock
+Title: Data Breach Disclosures and Equity Market Reactions
+Version: 0.1.0
+Authors@R: person("Arnav", "Sahai", role = c("aut", "cre"))
+Description: Event-study and Callaway-SantAnna analysis of U.S. equity
+    reactions to public data-breach disclosures.
+License: MIT
+Depends: R (>= 4.2.0)
+Imports:
+    did,
+    ggplot2,
+    knitr,
+    lubridate,
+    rmarkdown,
+    testthat,
+    tidyquant,
+    tidyverse
+Encoding: UTF-8

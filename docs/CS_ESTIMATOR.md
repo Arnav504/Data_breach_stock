@@ -1,6 +1,8 @@
 # Callaway–Sant’Anna (CS) Estimator — Documentation
 
-This document describes **`CS estimator.R`**: how the panel is built, how it maps into the **`did`** package (`att_gt`, `aggte`), and how to read outputs. It is meant to sit beside **`Data_Breaches.Rmd`**, which uses a **market-model event study**; the CS script uses a **different comparison group and outcome construction** (see [Comparison with the event-study script](#comparison-with-the-event-study-script)).
+This document describes **`scripts/cs_estimator.R`**: how the panel is built, how it maps into the **`did`** package (`att_gt`, `aggte`), and how to read outputs. It sits beside **`scripts/event_study.R`** / **`reports/event_study.Rmd`** (market-model event study). The CS script uses a **different comparison group and outcome construction** (see [Comparison with the event-study script](#comparison-with-the-event-study-script)).
+
+**Note:** An exploratory Version 1 plus the combined historical script live under `scripts/archive/`. The default script is the former Version 2 specification only.
 
 ---
 
@@ -10,7 +12,7 @@ This document describes **`CS estimator.R`**: how the panel is built, how it map
 
 **Estimator:** [Callaway & Sant’Anna (2021)](https://doi.org/10.1016/j.jeconom.2020.12.001) group–time average treatment effects, implemented in R as **`did`** ([`bcallaway11/did`](https://github.com/bcallaway11/did)).
 
-**Implementation file:** `CS estimator.R` (runs **two specifications** in one file; the second clears the workspace with `rm(list = ls())`).
+**Implementation file:** `scripts/cs_estimator.R` (final / former Version 2 specification).
 
 ---
 
@@ -18,13 +20,13 @@ This document describes **`CS estimator.R`**: how the panel is built, how it map
 
 | Input | Role |
 |-------|------|
-| `Data Breach Dataset.csv` | Breach-level rows: `Event_ID`, `ticker`, `event_date`, `breach_type`, `breach_size`, `confound_dum`, etc. |
+| `data/raw/Data_Breach_Dataset.csv` | Breach-level rows: `Event_ID`, `ticker`, `event_date`, `breach_type`, `breach_size`, `confound_dum`, etc. |
 | Yahoo Finance (via **`tidyquant`**) | Daily adjusted prices for **each firm ticker** and for **`^GSPC`** (S&P 500). |
 
-**Cleaning (both blocks in `CS estimator.R`):**
+**Cleaning (`scripts/cs_estimator.R`):**
 
 - `event_date` parsed with **`lubridate::dmy()`**.
-- **`breach_type`** restricted to: `INSD`, `PORT`, `DISC`, `CARD`, `STAT`, `UNKN` (note: **`HACK` and `PHYS` are excluded** here, unlike `Data_Breaches.Rmd`, which also keeps `HACK` and `PHYS`).
+- **`breach_type`** restricted to: `INSD`, `PORT`, `DISC`, `CARD`, `STAT`, `UNKN` (note: **`HACK` and `PHYS` are excluded** here, unlike the event-study scripts, which also keep `HACK` and `PHYS`).
 - **`confound_dum == 0`** only (no concurrent major confound in the source flag).
 - Rows with missing **`ticker`** or **`event_date`** dropped.
 - **`distinct(Event_ID, .keep_all = TRUE)`** keeps one row per event.
@@ -53,7 +55,7 @@ The S&P arm is labeled **never treated** in `att_gt` (`control_group = "nevertre
 - **Version 1:** returns from `tq_transmute` + `periodReturn` (default is **simple** returns unless `type` is set—here no `type = "log"`).
 - **Version 2:** explicit **`ret = adjusted / lag(adjusted) - 1`**.
 
-So `y` is a **level cumulative return** from the window origin, not the same object as the **log-return market-model CAR** in `Data_Breaches.Rmd`. It is still useful as a **cumulative performance gap** between firm and index **on the same dates**.
+So `y` is a **level cumulative return** from the window origin, not the same object as the **log-return market-model CAR** in the event-study scripts. It is still useful as a **cumulative performance gap** between firm and index **on the same dates**.
 
 ### 3.3 Event time
 
@@ -195,20 +197,21 @@ Dynamic effects from **15** periods before to **18** after the reference normali
 
 | File | Contents |
 |------|----------|
-| `CS_event_study.png` | Dynamic ATT plot (8×5 in, 150 dpi) |
-| `CS_event_study_estimates.csv` | Columns: `event_time`, `att`, `se`, `lo`, `hi` (95% normal bands: `att ± 1.96*se`) |
+| `outputs/figures/cs_dynamic_att.png` | Dynamic ATT plot (8×5 in, 150 dpi) |
+| `outputs/tables/cs_dynamic_att_estimates.csv` | Columns: `event_time`, `att`, `se`, `lo`, `hi` (95% normal bands: `att ± 1.96*se`) |
+| `outputs/models/att_gt_object.rds` | Saved `att_gt` fit |
 | `att_gt_object.rds` | Full **`att_gt`** object (`readRDS` for `summary()`, plotting, or alternate `aggte` calls) |
 
 ---
 
 ## 6. How to run
 
-1. Set the R **working directory** to the project folder (where `Data Breach Dataset.csv` lives).
+1. Set the R **working directory** to the repository root (open `Data_breach_stock.Rproj`).
 2. Ensure packages: **`tidyverse`**, **`tidyquant`**, **`lubridate`**, **`did`**.
 3. Run:
 
 ```r
-source("CS estimator.R")
+source("scripts/cs_estimator.R")
 ```
 
 **Runtime:** Depends on Yahoo throttling and the number of tickers; Version 2 pulls a **longer** price history (`hist_pad = 400`) than Version 1.
@@ -230,7 +233,7 @@ Exact definitions of each `egt` (event time relative to treatment) follow **`did
 
 ## 8. Comparison with the event-study script
 
-| Aspect | `Data_Breaches.Rmd` / `Data_Breaches.R` | `CS estimator.R` |
+| Aspect | `scripts/event_study.R` / `reports/event_study.Rmd` | `scripts/cs_estimator.R` |
 |--------|----------------------------------------|------------------|
 | **Expected return** | OLS market model on **t ∈ [−200, −11]** | No alpha/beta; comparison is **cumulative firm vs cumulative S&P** on same dates |
 | **Returns** | **Log** daily returns (`periodReturn`, `type = "log"`) | **Simple** daily returns (V2 explicit; V1 via `periodReturn`) |
@@ -263,4 +266,4 @@ Do **not** expect point estimates to match across the two pipelines; they answer
 
 ## 11. File maintenance
 
-If you rename **`CS estimator.R`** or split Version 1 and Version 2 into separate scripts, update this document and **`README.md`** so paths and “what runs by default” stay accurate.
+Version 1 and the old combined script are archived under `scripts/archive/`. Keep this document and **`README.md`** aligned if you change the default entrypoint.

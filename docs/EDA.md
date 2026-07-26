@@ -1,5 +1,5 @@
 # Exploratory Data Analysis (EDA) Documentation  
-## Data Breach Disclosures and Firm Financial Outcomes (Phase 2)
+## Data Breach Disclosures and Equity Market Reactions
 
 This document describes the exploratory data analysis performed on the breach disclosure and stock return data used to study how the market reacts to data breach announcements.
 
@@ -101,7 +101,7 @@ One row per **event–day** in the event window. Built after fetching prices and
 ### 5.1 Breach sample (cleaned `breaches`)
 
 - **Number of events:** 506 (after filtering; raw has 508 rows, some may be dropped by filters).
-- **Confounded events:** Share with `confound_dum == 1` (e.g. ~5–15%); reported in `breach_summary` table.
+- **Confounded events:** Share with `confound_dum == 1` is **36.56%** (185 of 508 raw rows); reported in `breach_summary` / `outputs/tables/breach_sample_summary.csv`.
 - **Breach size (records exposed):**
   - Many missing or zero; analysis uses `log(1 + breach_size)` or size bins.
   - When non-missing and positive: distribution is **highly right-skewed** (median much smaller than mean; long tail of very large breaches).
@@ -208,7 +208,7 @@ Detailed plot-by-plot explanations are in **PLOTS_EXPLANATION.md**.
 - **Confounds:** Events with concurrent major news are flagged and excluded from main analysis but remain in the dataset for robustness or alternative specs.
 - **Event date:** We use **disclosure** date (when the market learns), not breach occurrence date.
 - **Market model:** Single-factor (S&P 500) market model; estimation window t ∈ [-200, -11]; alternative windows (e.g. -1/+1, -3/+10) can be used for robustness.
-- **Causality:** EDA is descriptive; selection into breach disclosure and into our sample may be non-random; main inference relies on event-study and regression design discussed in the Phase 2 document.
+- **Causality:** EDA is descriptive; selection into breach disclosure and into our sample may be non-random; main inference relies on the event-study and CS designs in `docs/RESULTS.md` and `docs/CS_ESTIMATOR.md`.
 
 ---
 

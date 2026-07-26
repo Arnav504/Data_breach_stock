@@ -1,8 +1,18 @@
-# Project Results Documentation
+# Results
 
-This document reports the **quantified results** for the project and explains what they mean.
+Quantified findings for the data-breach equity-reaction project.
 
-Run date used for values below: **2026-04-20**.
+**Run date for numbers below:** 2026-04-20.
+
+---
+
+## Executive summary
+
+1. **Classic event study:** Among non-confounded events with usable price history, mean **CAR(0,+10)** is about **−0.12%**, with large cross-sectional dispersion (sd ≈ 6.5%). The median is slightly positive — average losses are driven by a downside tail, not a uniform penalty.
+2. **Timing:** Mean abnormal return is sharply negative on disclosure day (**t = 0**); the pre-disclosure window does not show a systematic negative AR path.
+3. **Heterogeneity:** Mean CAR varies by breach type and size bin. Larger reported breaches (10k+ records) look more negative in the size-bin chart, but OLS on `log(breach_size)` is **not statistically significant** (p ≈ 0.23).
+4. **CS robustness lens:** The Callaway–Sant’Anna overall dynamic ATT is negative (≈ **−0.22**, 95% CI excludes zero) with a comfortable pre-trend test (p ≈ 0.91). Most *individual* event-time intervals still include zero.
+5. **Do not equate the two estimates:** CAR(0,+10) ≈ −0.12% and CS ATT ≈ −22% measure different constructions (market-model residual cumulation vs firm-vs-index cumulative paths). Treat CS as complementary identification, not a scaled-up CAR.
 
 ---
 
@@ -10,89 +20,75 @@ Run date used for values below: **2026-04-20**.
 
 How do stock prices react when a firm publicly discloses a data breach?
 
-Two analysis branches are used:
-
-1. **Classic event study** (`Data_Breaches.R` / `Data_Breaches.Rmd`)
-2. **Callaway-Sant'Anna / DID branch** (`CS estimator.R`)
+| Branch | Script | Main object |
+|--------|--------|-------------|
+| Classic event study | `scripts/event_study.R`, `reports/event_study.Rmd` | AR, CAR, CAR(0,+10) |
+| Callaway–Sant’Anna | `scripts/cs_estimator.R` | Dynamic ATT path |
 
 ---
 
-## 2. Data and sample counts (exact)
+## 2. Sample counts
 
-### 2.1 Event-study branch sample
+### 2.1 Event-study branch
 
 | Metric | Value |
 |---|---:|
-| Raw breach rows (`Data Breach Dataset.csv`) | 508 |
+| Raw breach rows (`data/raw/Data_Breach_Dataset.csv`) | 508 |
 | Cleaned breach events used in event-study code | 506 |
 | Confounded events (`confound_dum == 1`) | 185 |
-| Confounded share | 36.56% |
+| Confounded share | **36.56%** |
 | Distinct events in stock panel (after price/history filters) | 343 |
 | Event-day rows in stock panel | 5,488 |
-| Non-confounded events used for CAR(0,+10) cross-section (`t == 10`) | 224 |
+| Non-confounded events used for CAR(0,+10) (`t == 10`) | 224 |
 
-### 2.2 CS branch sample (`CS estimator.R`)
+### 2.2 CS branch
 
 | Metric | Value |
 |---|---:|
 | Clean breach events after CS filters | 223 |
-| Distinct tickers pulled (Version 2 printout) | 133 |
-| Never-treated rows in final panel (Version 2) | 2,624 |
-| Treated rows in final panel (Version 2) | 2,624 |
-| Unique `id_num` units (Version 2) | 150 |
+| Distinct tickers pulled | 133 |
+| Never-treated / treated rows in final panel | 2,624 / 2,624 |
+| Unique `id_num` units | 150 |
 
 ---
 
-## 3. Event-study quantified results
+## 3. Event-study results
 
-### 3.1 Core CAR(0,+10) outcome (non-confounded events)
+### 3.1 CAR(0,+10) (non-confounded)
 
 | Statistic | Value |
 |---|---:|
-| Mean CAR(0,+10) | -0.001218 |
+| Mean CAR(0,+10) | -0.001218 (−0.12%) |
 | Median CAR(0,+10) | 0.000748 |
 | Standard deviation | 0.065066 |
 
-Interpretation:
+**Interpretation:** Small average post-disclosure underperformance with material event-level volatility. Hiring-manager takeaway: the interesting story is **heterogeneity and tails**, not a large average CAR.
 
-- The **mean** is slightly negative (about -0.12% in return units).
-- The **median** is slightly positive, which indicates a skewed distribution with downside tail events.
-
-### 3.2 Event-time AR/CAR summary
+### 3.2 Event-time AR / CAR
 
 | Metric | Value |
 |---|---:|
-| Mean AR for pre-disclosure days (`t < 0`) | 0.000772 |
-| Mean AR for post-disclosure days (`t >= 0`) | -0.000111 |
-| Mean CAR at `t = 10` (from CAR path that starts at `t = -5`) | 0.002644 |
+| Mean AR, pre-disclosure (`t < 0`) | 0.000772 |
+| Mean AR, post-disclosure (`t >= 0`) | -0.000111 |
+| Mean CAR at `t = 10` (cumsum from `t = -5`) | 0.002644 |
 
-Important note:
+Note: `mean_CAR` at t = 10 includes pre-event accumulation; **CAR(0,+10)** is the preferred post-only summary (−0.001218 above).
 
-- `mean_CAR_t10` is based on `car` that accumulates from `t = -5`.
-- `mean_car_0_10` is post-only accumulation and is the better summary of post-disclosure impact; this is the negative value shown above.
-
-### 3.3 Cross-sectional OLS results
+### 3.3 Cross-sectional OLS
 
 Model 1: `car_0_10 ~ log_breach_size + factor(breach_type)`
 
 | Statistic | Value |
 |---|---:|
 | Coefficient on `log_breach_size` | -0.002325 |
-| p-value on `log_breach_size` | 0.232181 |
+| p-value | 0.232181 |
 | R-squared | 0.027345 |
 
-Model 2: `car_0_10 ~ factor(breach_type)`
+Model 2: `car_0_10 ~ factor(breach_type)` — R² ≈ 0.109.
 
-| Statistic | Value |
-|---|---:|
-| R-squared | 0.109129 |
+Sign on size is negative but weak; type dummies explain more variation than size in this run, still with modest fit.
 
-Interpretation:
-
-- The sign on breach size is negative, but **not statistically strong** in this specification.
-- Breach-type-only model explains more variation than size-plus-type in this run (R2 comparison), though both remain low/modest.
-
-### 3.4 Heterogeneity by breach type (mean CAR(0,+10), non-confounded)
+### 3.4 Heterogeneity by breach type (mean CAR(0,+10))
 
 | Breach type | N | Mean CAR(0,+10) |
 |---|---:|---:|
@@ -105,82 +101,76 @@ Interpretation:
 | Unintended Disclosure | 40 | 0.005230 |
 | Card Fraud | 14 | 0.019500 |
 
-Interpretation:
+Small cells (e.g. n = 3) are unstable.
 
-- Estimates vary widely by type, but small cells (for example `n = 3`) are unstable and should be interpreted carefully.
-
-### 3.5 Heterogeneity by breach size bins (mean CAR(0,+10), non-confounded)
+### 3.5 Heterogeneity by breach size bins
 
 | Size bin | N | Mean CAR(0,+10) |
 |---|---:|---:|
 | Missing/0 | 124 | -0.002190 |
 | <1k | 32 | 0.001190 |
-| 1k-10k | 25 | 0.009920 |
-| 10k-100k | 17 | -0.005160 |
+| 1k–10k | 25 | 0.009920 |
+| 10k–100k | 17 | -0.005160 |
 | 100k+ | 26 | -0.007680 |
 
-Interpretation:
+Larger bins are more negative in this run; the pattern is not perfectly monotone.
 
-- Larger bins (`10k-100k`, `100k+`) are more negative than smaller bins in this run.
-- The relationship is not perfectly monotone because of sample composition and small bin counts.
+Exported tables (after running `scripts/event_study.R`):
+
+- `outputs/tables/car_0_10_by_event.csv`
+- `outputs/tables/mean_ar_car_by_event_day.csv`
+- `outputs/tables/car_by_breach_type.csv`
+- `outputs/tables/car_by_breach_size.csv`
+- `outputs/tables/car_0_10_summary.csv`
+- `data/processed/event_study_panel.csv`
 
 ---
 
-## 4. CS estimator quantified results
+## 4. CS estimator results
 
-### 4.1 Version 2 overall dynamic ATT summary (`aggte`)
-
-From the `CS estimator.R` run:
+### 4.1 Overall dynamic ATT
 
 | Metric | Value |
 |---|---:|
-| Overall ATT (dynamic aggregation) | -0.2237 |
+| Overall ATT | -0.2237 |
 | Standard error | 0.1023 |
 | 95% CI | [-0.4241, -0.0233] |
-| Pre-trend test p-value (`att_gt`) | 0.91266 |
+| Pre-trend test p-value | 0.91266 |
 
-Interpretation:
+### 4.2 Selected dynamic effects
 
-- Overall dynamic ATT is negative and the reported 95% interval excludes zero.
-- Pre-trend test does not reject parallel trends in this run (high p-value).
+From `outputs/tables/cs_dynamic_att_estimates.csv`:
 
-### 4.2 Dynamic effects (`CS_event_study_estimates.csv`)
+| Event time | ATT | SE | 95% CI |
+|---:|---:|---:|---|
+| -15 | 0.0338 | 0.0728 | [-0.109, 0.176] |
+| -1 | 0.0303 | 0.1450 | [-0.254, 0.315] |
+| 0 | -0.0556 | 0.1566 | [-0.363, 0.251] |
+| 5 | -0.2219 | 0.1599 | [-0.535, 0.092] |
+| 10 | -0.2060 | 0.1752 | [-0.550, 0.137] |
+| 15 | -0.2981 | 0.1808 | [-0.652, 0.056] |
+| 18 | -0.5092 | 0.2563 | [-1.011, -0.007] |
 
-Selected event times:
-
-| Event time | ATT | SE | 95% CI (`lo`, `hi`) |
-|---:|---:|---:|---:|
-| -15 | 0.033791 | 0.072768 | [-0.108834, 0.176416] |
-| -1 | 0.030341 | 0.145010 | [-0.253879, 0.314560] |
-| 0 | -0.055552 | 0.156608 | [-0.362504, 0.251401] |
-| 5 | -0.221903 | 0.159902 | [-0.535311, 0.091505] |
-| 10 | -0.206048 | 0.175236 | [-0.549510, 0.137414] |
-| 15 | -0.298136 | 0.180753 | [-0.652412, 0.056139] |
-| 18 | -0.509203 | 0.256267 | [-1.011486, -0.006920] |
-
-Interpretation:
-
-- Post-disclosure effects trend more negative at later event times in this run.
-- Most individual event-time intervals include zero; the strongest negative tail is at event time `18`.
+Post-disclosure point estimates trend more negative; the strongest individually significant tail in this run is at event time 18.
 
 ---
 
-## 5. Bottom-line results statement
+## 5. Limitations and next steps
 
-Using the event-study branch, the **post-only average CAR(0,+10)** is slightly negative (`-0.001218`) with substantial dispersion (`sd = 0.065066`) across events. Cross-sectional patterns suggest heterogeneity by breach type and size bins, but coefficient-level evidence on log breach size is weak in the baseline OLS (`p = 0.232181`).
+- Disclosure date ≠ breach occurrence date; Yahoo coverage drops delisted/renamed tickers.
+- Single-factor market model and S&P-as-never-treated control are imperfect benchmarks.
+- Causal claims require standard event-study / DID assumptions (see `docs/EDA.md`, `docs/CS_ESTIMATOR.md`).
 
-Using the CS branch, the **overall dynamic ATT** is negative (`-0.2237`, 95% CI `[-0.4241, -0.0233]`) with no strong pre-trend rejection (`p = 0.91266`), and dynamic point estimates become more negative at later post-event horizons.
+**Natural extensions:** matched peer-firm controls, Fama–French factors, longer windows, or a completed TWFE specification on a firm-day panel.
 
 ---
 
-## 6. Reproducibility and files
+## 6. How to regenerate
 
-To regenerate the numbers in this document:
+```r
+source("scripts/event_study.R")
+source("scripts/cs_estimator.R")
+rmarkdown::render("reports/event_study.Rmd", output_dir = "reports")
+```
 
-1. Run the event-study pipeline (`Data_Breaches.R` or `Data_Breaches.Rmd`) and compute summary metrics from the resulting `stock_panel`.
-2. Run `CS estimator.R` to regenerate:
-   - `CS_event_study.png`
-   - `CS_event_study_estimates.csv`
-   - `att_gt_object.rds`
-3. Record run date and package versions when preparing final submission tables.
-
+Record run date and `sessionInfo()` when updating this document.

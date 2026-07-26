@@ -1,6 +1,6 @@
 # Explanation of the Plots
 
-This document explains each figure produced by the Data Breach Disclosures analysis (Phase 2).
+This document explains each figure in `outputs/figures/` produced by the event-study and CS pipelines.
 
 ---
 
@@ -120,7 +120,22 @@ This document explains each figure produced by the Data Breach Disclosures analy
 - **Right-skewed** shape = most breaches are small (few records), with a long tail of very large breaches (e.g. millions of records).
 - This skew is why the analysis uses **log(1 + breach_size)** in regressions and size bins in the bar chart.
 
-**Purpose:** EDA to describe **severity** and justify log/binned specifications. Matches the “highly right-skewed” description in the Phase 2 document.
+**Purpose:** EDA to describe **severity** and justify log/binned specifications (right-skewed breach size).
+
+---
+
+## File names
+
+| Figure | Path |
+|------|------|
+| Top 10 worst CAR paths | `outputs/figures/top10_worst_car_paths.png` |
+| Mean CAR by breach type | `outputs/figures/mean_car_by_breach_type.png` |
+| Mean AR by event day | `outputs/figures/mean_ar_by_event_day.png` |
+| Mean CAR by event day | `outputs/figures/mean_car_by_event_day.png` |
+| Mean CAR by size bin | `outputs/figures/mean_car_by_breach_size.png` |
+| Events by year | `outputs/figures/breaches_by_year.png` |
+| Breach size histogram | `outputs/figures/breach_size_histogram.png` |
+| CS dynamic ATT | `outputs/figures/cs_dynamic_att.png` |
 
 ---
 
@@ -131,7 +146,8 @@ This document explains each figure produced by the Data Breach Disclosures analy
 | Top 10 worst | Who lost the most? | Illustrates extreme negative reactions and paths over time. |
 | CAR by breach type | Does penalty depend on type? | Compare mean CAR across Hacking, Insider, Portable Device, Unintended Disclosure. |
 | Mean AR by t | When does the market react? | Look for negative bars at/after t = 0. |
-| Mean CAR by t | How does cumulative loss evolve? | Downward slope after t = 0 = growing average penalty. |
+| Mean CAR by t | How does cumulative loss evolve? | Path of average cumulative abnormal return over the window. |
 | CAR by size bin | Does penalty depend on severity? | Compare mean CAR across size bins. |
 | Events by year | How does sample vary over time? | Describes temporal coverage and trends. |
 | Breach size histogram | How is severity distributed? | Right-skew; motivates log/bins in analysis. |
+| CS dynamic ATT | Firm vs S&P cumulative path | Dynamic ATT with bootstrap bands (complementary design). |
