@@ -18,13 +18,16 @@ jobs:
         with:
           use-public-rspm: true
 
-      - name: Install test dependencies
-        run: |
-          install.packages(c("testthat"), repos = "https://cloud.r-project.org")
-        shell: Rscript {0}
+      - name: Install testthat
+        uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: any::testthat
+          dependencies: '"hard"'
+          install-pandoc: false
 
       - name: Run smoke tests
         run: |
+          if (!requireNamespace("testthat", quietly = TRUE)) stop("testthat failed to install")
           testthat::test_dir("tests/testthat", stop_on_failure = TRUE)
         shell: Rscript {0}
 
